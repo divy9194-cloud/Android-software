@@ -5,7 +5,6 @@ import android.net.Uri
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.mylauncher.data.AppInfo
-import com.example.mylauncher.data.BackupData
 import com.example.mylauncher.data.HomeItem
 import com.example.mylauncher.data.LauncherLayout
 import com.example.mylauncher.data.LauncherLayoutOps
@@ -42,6 +41,14 @@ class LauncherViewModel(
     private val installedApps = MutableStateFlow<List<AppInfo>>(emptyList())
     val apps: StateFlow<List<AppInfo>> = installedApps.asStateFlow()
 
+    private val _isDrawerOpen = MutableStateFlow(false)
+    val isDrawerOpen: Boolean
+        get() = _isDrawerOpen.value
+
+    private val _isSettingsOpen = MutableStateFlow(false)
+    val isSettingsOpen: Boolean
+        get() = _isSettingsOpen.value
+
     init {
         refreshApps()
     }
@@ -50,6 +57,22 @@ class LauncherViewModel(
         viewModelScope.launch {
             installedApps.value = repository.installedApps()
         }
+    }
+
+    fun showDrawer() {
+        _isDrawerOpen.value = true
+    }
+
+    fun closeDrawer() {
+        _isDrawerOpen.value = false
+    }
+
+    fun showSettings() {
+        _isSettingsOpen.value = true
+    }
+
+    fun closeSettings() {
+        _isSettingsOpen.value = false
     }
 
     fun onDrop(
@@ -122,6 +145,21 @@ class LauncherViewModel(
 
             repository.saveLayout(
                 current.copy(items = current.items + item)
+            )
+        }
+    }
+
+    fun addAppToFolder(folderId: String, packageName: String) {
+        viewModelScope.launch {
+            val current = layout.value
+            repository.saveLayout(
+                current.copy(
+                    items = LauncherLayoutOps.addToFolder(
+                        current.items,
+                        folderId,
+                        packageName
+                    )
+                )
             )
         }
     }
