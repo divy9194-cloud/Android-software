@@ -19,13 +19,12 @@ import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
-import com.example.mylauncher.data.LauncherSettings
 
 @Composable
 fun SettingsScreen(
@@ -48,8 +47,7 @@ fun SettingsScreen(
                     ?.use { stream -> BitmapFactory.decodeStream(stream) }
 
                 bitmap?.let { image ->
-                    WallpaperManager.getInstance(context)
-                        .setBitmap(image)
+                    WallpaperManager.getInstance(context).setBitmap(image)
                 }
             }
         }
@@ -246,7 +244,10 @@ fun SettingsScreen(
             )
         }
 
-        items(apps) { app ->
+        items(
+            items = apps,
+            key = { app -> app.packageName }
+        ) { app ->
             Row(
                 verticalAlignment = Alignment.CenterVertically,
                 modifier = Modifier
@@ -268,31 +269,32 @@ fun SettingsScreen(
         }
 
         item {
-            Button(
-                onClick = {
-                    exportBackup.launch("mylauncher-backup.json")
-                },
-                modifier = Modifier.padding(top = 16.dp)
-            ) {
-                Text("Back up layout")
-            }
+            Column(modifier = Modifier.padding(top = 16.dp)) {
+                Button(
+                    onClick = {
+                        exportBackup.launch("mylauncher-backup.json")
+                    }
+                ) {
+                    Text("Back up layout")
+                }
 
-            Button(
-                onClick = {
-                    importBackup.launch(arrayOf("application/json"))
-                },
-                modifier = Modifier.padding(top = 8.dp)
-            ) {
-                Text("Restore layout")
-            }
+                Button(
+                    onClick = {
+                        importBackup.launch(arrayOf("application/json"))
+                    },
+                    modifier = Modifier.padding(top = 8.dp)
+                ) {
+                    Text("Restore layout")
+                }
 
-            TextButton(
-                onClick = {
-                    viewModel.resetLayout()
-                },
-                modifier = Modifier.padding(top = 8.dp)
-            ) {
-                Text("Reset home layout")
+                TextButton(
+                    onClick = {
+                        viewModel.resetLayout()
+                    },
+                    modifier = Modifier.padding(top = 8.dp)
+                ) {
+                    Text("Reset home layout")
+                }
             }
         }
     }
